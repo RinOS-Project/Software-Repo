@@ -32,3 +32,8 @@ go.work.sum
 # Editor/IDE
 # .idea/
 # .vscode/
+
+# Server runtime data and built binaries
+data/
+rin-repo-server
+Software-Repo

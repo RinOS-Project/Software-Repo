@@ -57,7 +57,7 @@ const layoutSrc = `<!DOCTYPE html>
 var bodySrc = map[string]string{
 	"home": `<div class="card"><h1>{{.Info.ServerName}}</h1>
 <p>RinOS公式パッケージリポジトリです。RinOSのパッケージマネージャー
-（AppManager / rinpkg）から利用できます。</p>
+（AppManager）から利用できます。</p>
 <table>
 <tr><th>カタログURL</th><td class="mono">{{.Info.BaseURL}}{{.Info.CatalogPath}}</td></tr>
 <tr><th>リポジトリID</th><td class="mono">{{.Info.RepositoryID}}</td></tr>
@@ -67,10 +67,9 @@ var bodySrc = map[string]string{
 <tr><th>公開パッケージ数</th><td>{{.Info.PackageCount}}</td></tr>
 </table></div>
 <div class="card"><h2>RinOSへの追加方法</h2>
-<p>このリポジトリはOS標準のRPRカタログ形式で配信しています。RinOS側では
-<code>rinpkg repo add</code> でカタログURLとルートキー指紋を指定して追加できます。
-同じ形式であれば、サードパーティが運用するリポジトリサーバーも同じ手順で
-ユーザーが追加できます（署名検証とsequenceフロアはOS側で常に行われます）。</p>
+<p>RinOS側ではカタログURLとルートキー指紋を指定してこのリポジトリを
+追加できます。同じ形式であれば、サードパーティが運用するリポジトリサーバーも
+同じ手順でユーザーが追加できます。</p>
 </div>
 {{if .Pkgs}}<div class="card"><h2>公開中のパッケージ</h2>
 <table><tr><th>ID</th><th>バージョン</th><th>サイズ</th><th>発行者</th></tr>
@@ -143,7 +142,7 @@ var bodySrc = map[string]string{
 
 	"publishers": `<div class="card"><h2>発行者キーを登録</h2>
 <p>パッケージ署名の検証に使う発行者の公開鍵（PKCS#1 DER形式）を登録します。
-キーIDはDERのSHA-256で、パッケージのRDS1エンベロープと照合されます。
+キーIDはDERのSHA-256で、パッケージの署名情報と照合されます。
 未登録の発行者のパッケージは、ルートキーで署名されている場合のみ受け付けます。</p>
 <form method="post" action="/admin/publishers" enctype="multipart/form-data">
 <input type="hidden" name="csrf" value="{{.CSRF}}">

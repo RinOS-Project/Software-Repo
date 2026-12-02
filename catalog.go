@@ -1,15 +1,8 @@
 package main
 
-// RPR2 repository catalog builder.
-//
-// The byte format mirrors OS-Core's scripts/rinpkg_publish.py and the kernel
-// admission rules in src/kernel/fs/package_repository.h:
-//   - 136-byte RPR2 header, then page descriptors, entries, dependency records
-//   - entries are 384 bytes, dependency records 128 bytes
-//   - the catalog is signed with the repository root RSA key; the signature is
-//     an RDS1 envelope (48-byte header + RSA-PKCS#1 v1.5 / SHA-256 signature)
-//   - the root identity is SHA-256 of the PKCS#1 DER public key
-//   - validity window must not exceed 7 days
+// Repository catalog builder: assembles and signs the catalog that
+// RinOS clients download. The root identity is the SHA-256 of the
+// repository's public key.
 
 import (
 	"bytes"
@@ -180,7 +173,7 @@ func signatureRegion(content []byte, key *RootKey) ([]byte, error) {
 	return out, nil
 }
 
-// BuildCatalog produces a complete signed RPR2 catalog image.
+// BuildCatalog produces a complete signed catalog image.
 func BuildCatalog(repositoryID string, key *RootKey, sequence uint64,
 	entries []CatalogEntry, now time.Time) ([]byte, error) {
 	repoID, err := hex.DecodeString(repositoryID)
@@ -324,7 +317,7 @@ func BuildCatalog(repositoryID string, key *RootKey, sequence uint64,
 
 // PublishCatalog rebuilds and atomically replaces catalogs/stable.rpr,
 // advancing the persisted sequence. Old catalogs are kept under
-// catalogs/stable.rpr.history/ like OS-Core's rinpkg_publish.py.
+// catalogs/stable.rpr.history/.
 func PublishCatalog(dataDir string, store *Store, key *RootKey,
 	entries []CatalogEntry, now time.Time) (uint64, error) {
 	var newSeq uint64

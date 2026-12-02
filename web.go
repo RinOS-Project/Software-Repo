@@ -123,7 +123,7 @@ func (s *Server) handleInfo(w http.ResponseWriter, r *http.Request) {
 		"catalog_path":    "/catalogs/stable.rpr",
 		"sequence":        st.Sequence,
 		"package_count":   len(st.Packages),
-		"format":          "RPR2",
+		"format":          "signed catalog",
 	})
 }
 

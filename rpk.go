@@ -1,13 +1,8 @@
 package main
 
-// .rpk package inspection and signature verification.
-//
-// Mirrors the checks OS-Core's scripts/rinpkg_build.py (parse_package_image,
-// verify_signature) and scripts/rinpkg_publish.py (read_dependencies) apply
-// before a package may be published: only signed packages are accepted, the
-// header and per-file CRC32s must match, entries must tile the payload
-// exactly, and the trailing RDS1 envelope must verify against the registered
-// publisher key (or the repository root key as fallback).
+// .rpk package inspection and signature verification. Only signed
+// packages whose structure and signature verify against a registered
+// publisher key (or the repository root key) are accepted.
 
 import (
 	"bytes"
@@ -235,7 +230,7 @@ func ParseRpk(image []byte, rootDER []byte, publishers map[string][]byte) (*RpkI
 		}
 	}
 
-	// RDS1 envelope + RSA verification.
+	// Signature envelope + RSA verification.
 	if signatureSize < 48 {
 		return nil, errors.New("signature envelope is truncated")
 	}
@@ -276,9 +271,9 @@ func ParseRpk(image []byte, rootDER []byte, publishers map[string][]byte) (*RpkI
 		return nil, errors.New("package signature verification failed")
 	}
 
-	// A v2 root-signed package carries no publisher identity in its header;
-	// the RDS1 envelope names the signer, so adopt that identity (with
-	// generation 1) for the catalog entry, which requires both fields.
+	// A root-signed package may carry no publisher identity in its
+	// header; the signature envelope names the signer, so adopt that
+	// identity (with generation 1) for the catalog entry.
 	if formatVersion == pkgVersionSigned {
 		zero := true
 		for _, b := range publisherID {
